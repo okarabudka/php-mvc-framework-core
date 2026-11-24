@@ -51,6 +51,16 @@ final class DbModelTest extends TestCase
         self::assertNull(new User()->findOne(['email' => 'nobody@example.com']));
     }
 
+    public function testFindOneRejectsColumnNamesThatAreNotIdentifiers(): void
+    {
+        $this->createApplication();
+        $this->createUser('ann@example.com', 'Ann');
+
+        $this->expectException(\InvalidArgumentException::class);
+        // A caller passing request data as conditions must not be able to change the query.
+        new User()->findOne(['1 = 1 OR email' => 'nobody@example.com']);
+    }
+
     private function countUsers(\Okarabudka\PhpMvcCore\Application $app): int
     {
         $statement = $app->db->prepare('SELECT COUNT(*) FROM users');

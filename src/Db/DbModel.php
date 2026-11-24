@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Okarabudka\PhpMvcCore\Db;
 
+use InvalidArgumentException;
 use Okarabudka\PhpMvcCore\Application;
 use Okarabudka\PhpMvcCore\Model;
 use PDO;
@@ -14,6 +15,9 @@ use PDOStatement;
  */
 abstract class DbModel extends Model
 {
+    /** Column names are part of the SQL text and cannot be bound, so only plain identifiers are accepted. */
+    private const string IDENTIFIER = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+
     abstract public function tableName(): string;
 
     /**
@@ -60,10 +64,17 @@ abstract class DbModel extends Model
      * @param array<string, scalar|null> $where column => value, combined with AND
      *
      * @return static|null null when no row matches
+     *
+     * @throws InvalidArgumentException for a column name that is not a plain identifier
      */
     public function findOne(array $where): ?static
     {
         $tableName = $this->tableName();
+        foreach (array_keys($where) as $column) {
+            if (preg_match(self::IDENTIFIER, $column) !== 1) {
+                throw new InvalidArgumentException("Invalid column name: $column");
+            }
+        }
         $sql = implode(' AND ', array_map(static fn(string $column): string => "$column = :$column", array_keys($where)));
         $statement = static::prepare("SELECT * FROM $tableName WHERE $sql");
         foreach ($where as $column => $value) {
