@@ -42,13 +42,14 @@ final class FormTest extends TestCase
         self::assertStringContainsString('Wrong &lt;email&gt;', $html);
     }
 
-    public function testPasswordField(): void
+    public function testPasswordFieldNeverPrintsThePassword(): void
     {
         $user = new User();
+        $user->password = 'secret-password';
 
         $html = new Form()->field($user, 'password')->passwordField()->renderInput();
 
-        self::assertStringStartsWith('<input type="password" name="password"', $html);
+        self::assertSame('<input type="password" name="password" value="" class="form-control">', $html);
     }
 
     public function testValuesAreEscaped(): void

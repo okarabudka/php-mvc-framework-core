@@ -32,7 +32,8 @@ class InputField extends BaseField
             '<input type="%s" name="%s" value="%s" class="form-control%s">',
             $this->type,
             Form::escape($this->attribute),
-            $this->value(),
+            // A password is never sent back to the browser, not even after a validation error.
+            $this->type === self::TYPE_PASSWORD ? '' : $this->value(),
             $this->invalidClass(),
         );
     }
