@@ -11,6 +11,7 @@ namespace Okarabudka\PhpMvcCore;
 class Session
 {
     private const string FLASH_KEY = 'flash_messages';
+    private const string CSRF_KEY = 'csrf_token';
 
     public function __construct()
     {
@@ -47,6 +48,25 @@ class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+    }
+
+    /**
+     * The synchronizer token for forms of this session, created on first use.
+     */
+    public function csrfToken(): string
+    {
+        $token = $_SESSION[self::CSRF_KEY] ?? null;
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION[self::CSRF_KEY] = $token;
+        }
+
+        return $token;
+    }
+
+    public function isValidCsrfToken(string $token): bool
+    {
+        return $token !== '' && hash_equals($this->csrfToken(), $token);
     }
 
     public function setFlash(string $key, string $message): void

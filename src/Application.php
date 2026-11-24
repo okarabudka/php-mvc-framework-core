@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Okarabudka\PhpMvcCore;
 
 use Okarabudka\PhpMvcCore\Db\Database;
+use Okarabudka\PhpMvcCore\Exception\ForbiddenException;
 use Okarabudka\PhpMvcCore\Exception\HttpException;
+use Okarabudka\PhpMvcCore\Form\Form;
 use Throwable;
 
 /**
@@ -70,6 +72,7 @@ class Application
         $this->triggerEvent(self::EVENT_BEFORE_REQUEST);
 
         try {
+            $this->verifyCsrfToken();
             echo $this->router->resolve();
         } catch (Throwable $e) {
             if ($e instanceof HttpException) {
@@ -115,6 +118,23 @@ class Application
         $this->user = null;
         $this->session->unset('user');
         $this->session->regenerateId();
+    }
+
+    /**
+     * Every POST must carry the session's token, so another site cannot submit forms in the user's name.
+     *
+     * @throws ForbiddenException
+     */
+    private function verifyCsrfToken(): void
+    {
+        if (!$this->request->isPost()) {
+            return;
+        }
+
+        $token = $this->request->getBody()[Form::CSRF_FIELD] ?? '';
+        if (!$this->session->isValidCsrfToken($token)) {
+            throw new ForbiddenException('The form has expired. Reload the page and try again.');
+        }
     }
 
     public function getController(): ?Controller

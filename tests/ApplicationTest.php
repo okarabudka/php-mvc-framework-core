@@ -78,6 +78,42 @@ final class ApplicationTest extends TestCase
         unlink($log);
     }
 
+    public function testPostWithoutCsrfTokenIsRejectedBeforeTheAction(): void
+    {
+        $app = $this->createApplication(self::request('POST', '/delete', ['id' => '1']));
+        $called = false;
+        $app->router->post('/delete', static function () use (&$called): string {
+            $called = true;
+
+            return 'deleted';
+        });
+
+        $this->expectOutputRegex('/403 - The form has expired/');
+        $app->run();
+
+        self::assertFalse($called);
+        self::assertSame(403, $app->response->getStatusCode());
+    }
+
+    public function testPostWithTheSessionsCsrfTokenReachesTheAction(): void
+    {
+        $token = $this->createApplication()->session->csrfToken();
+        $app = $this->createApplication(self::request('POST', '/delete', ['_csrf' => $token]));
+        $app->router->post('/delete', static fn(): string => 'deleted');
+
+        $this->expectOutputString('deleted');
+        $app->run();
+    }
+
+    public function testCsrfTokenStaysTheSameWithinTheSession(): void
+    {
+        $session = $this->createApplication()->session;
+
+        self::assertSame(64, strlen($session->csrfToken()));
+        self::assertSame($session->csrfToken(), $this->createApplication()->session->csrfToken());
+        self::assertFalse($session->isValidCsrfToken(''));
+    }
+
     public function testEventsWrapTheRequest(): void
     {
         $app = $this->createApplication(self::request('GET', '/'));

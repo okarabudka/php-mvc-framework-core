@@ -6,18 +6,27 @@ namespace Okarabudka\PhpMvcCore\Tests;
 
 use Okarabudka\PhpMvcCore\Form\Form;
 use Okarabudka\PhpMvcCore\Tests\Fixtures\User;
-use PHPUnit\Framework\TestCase;
 
 final class FormTest extends TestCase
 {
     public function testBeginPrintsOpeningTagAndEndClosesIt(): void
     {
-        $this->expectOutputString('<form action="/login?a=1&amp;b=2" method="post">');
+        $this->createApplication();
+        $this->expectOutputString('<form action="/search?a=1&amp;b=2" method="get">');
 
-        $form = Form::begin('/login?a=1&b=2', 'post');
+        $form = Form::begin('/search?a=1&b=2', 'get');
 
         self::assertSame('</form>', Form::end());
         self::assertSame('email', $form->field(new User(), 'email')->attribute);
+    }
+
+    public function testPostFormCarriesTheCsrfTokenOfTheSession(): void
+    {
+        $app = $this->createApplication();
+        $token = $app->session->csrfToken();
+
+        $this->expectOutputString('<form action="/login" method="post"><input type="hidden" name="_csrf" value="' . $token . '">');
+        Form::begin('/login', 'post');
     }
 
     public function testInputFieldRendersLabelValueAndNoError(): void
