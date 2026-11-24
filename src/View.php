@@ -37,8 +37,13 @@ class View
 
         extract($params, EXTR_SKIP);
         ob_start();
-        include $file;
+        try {
+            include $file;
 
-        return (string) ob_get_clean();
+            return (string) ob_get_contents();
+        } finally {
+            // Also on an exception: a half-rendered page must not end up in the error page.
+            ob_end_clean();
+        }
     }
 }

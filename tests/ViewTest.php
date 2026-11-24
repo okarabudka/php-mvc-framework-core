@@ -54,6 +54,21 @@ final class ViewTest extends TestCase
         self::assertSame("<main><title>{{content}}</title><p>body</p>\n</main>\n", $html);
     }
 
+    public function testFailingTemplateLeavesNoOpenBufferBehind(): void
+    {
+        $app = $this->createApplication();
+        $level = ob_get_level();
+
+        try {
+            $app->view->renderView('broken');
+            self::fail('The exception from the template must reach the caller');
+        } catch (RuntimeException $e) {
+            self::assertSame('template failed', $e->getMessage());
+        }
+
+        self::assertSame($level, ob_get_level(), 'the half-rendered page must not stay in an open buffer');
+    }
+
     public function testMissingViewThrows(): void
     {
         $app = $this->createApplication();
