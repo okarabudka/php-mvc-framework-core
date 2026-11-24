@@ -108,6 +108,21 @@ final class ApplicationTest extends TestCase
         self::assertArrayNotHasKey('user', $_SESSION);
     }
 
+    public function testLoginAndLogoutStartANewSessionId(): void
+    {
+        $app = $this->createApplication();
+        $user = $this->createUser();
+
+        // An id the attacker planted before the login must not become an authenticated session.
+        $planted = session_id();
+        $app->login($user);
+        $afterLogin = session_id();
+        $app->logout();
+
+        self::assertNotSame($planted, $afterLogin);
+        self::assertNotSame($afterLogin, session_id());
+    }
+
     public function testUserIsRestoredFromSession(): void
     {
         $dsn = $this->fileDsn();

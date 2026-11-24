@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Okarabudka\PhpMvcCore\Tests;
 
 use Okarabudka\PhpMvcCore\Session;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 final class SessionTest extends TestCase
 {
@@ -32,6 +33,17 @@ final class SessionTest extends TestCase
 
         $afterNext = new Session();
         self::assertNull($afterNext->getFlash('success'), 'gone after that');
+    }
+
+    #[RunInSeparateProcess]
+    public function testCookieIsHttpOnlyAndSameSite(): void
+    {
+        new Session();
+
+        $cookie = session_get_cookie_params();
+        self::assertTrue($cookie['httponly']);
+        self::assertSame('Lax', $cookie['samesite']);
+        self::assertSame('1', ini_get('session.use_strict_mode'));
     }
 
     public function testBrokenFlashDataIsIgnored(): void

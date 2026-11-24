@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Okarabudka\PhpMvcCore;
 
 /**
- * Wraps $_SESSION. Flash messages set during one request are readable in the next one and then removed.
+ * Wraps $_SESSION. The cookie is HttpOnly and SameSite=Lax, and ids the server did not issue are rejected.
+ * Flash messages set during one request are readable in the next one and then removed.
  */
 class Session
 {
@@ -14,7 +15,12 @@ class Session
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+            session_start([
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+                'use_strict_mode' => true,
+                'use_only_cookies' => true,
+            ]);
         }
 
         $flashMessages = $this->flashMessages();
@@ -31,6 +37,16 @@ class Session
             $this->flashMessages(),
             static fn(array $flashMessage): bool => !$flashMessage['remove'],
         );
+    }
+
+    /**
+     * Moves the data to a new session id and deletes the old session, so a known id cannot be reused.
+     */
+    public function regenerateId(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
     }
 
     public function setFlash(string $key, string $message): void

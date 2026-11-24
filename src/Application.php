@@ -103,6 +103,7 @@ class Application
 
     public function login(UserModel $user): bool
     {
+        $this->session->regenerateId();
         $this->user = $user;
         $this->session->set('user', $user->attributeValue($user->primaryKey()));
 
@@ -113,6 +114,7 @@ class Application
     {
         $this->user = null;
         $this->session->unset('user');
+        $this->session->regenerateId();
     }
 
     public function getController(): ?Controller
