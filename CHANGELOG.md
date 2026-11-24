@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-11-24
+
+Security release. Forms need a CSRF token and layouts print the page from `$content`.
+
+### Changed
+- Layouts print the rendered page with `<?= $content ?>`. The `{{content}}` placeholder is gone.
+- Every POST request must carry the session's CSRF token in the `_csrf` field, otherwise `Application::run()`
+  answers 403 before routing. `Form::begin()` adds the field to every form that does not use GET.
+- `min` and `max` count characters (`mb_strlen`) instead of bytes; `ext-mbstring` is required.
+- The session cookie is `HttpOnly` and `SameSite=Lax`, and `session.use_strict_mode` rejects ids the server did not
+  issue.
+
+### Added
+- `Session::csrfToken()`, `Session::isValidCsrfToken()`, `Session::regenerateId()`, `Form::csrfField()` and
+  `Form::CSRF_FIELD`.
+
+### Fixed
+- `{{content}}` typed by a user, for example as a name shown in the layout, was replaced by a copy of the page.
+- Password fields printed the submitted password back into the HTML after a validation error.
+- A template that threw an exception left its half-rendered output in an open buffer, in front of the error page.
+- `login()` and `logout()` kept the session id, which allowed session fixation; both now start a new id.
+- `findOne()` wrote the keys of its condition array into the SQL unchecked; keys that are not plain column names now
+  throw an `InvalidArgumentException`.
+
+### Upgrading from 2.x
+
+1. Replace `{{content}}` in your layouts with `<?= $content ?>`.
+2. Open forms with `Form::begin()`, or print `Form::csrfField()` inside forms you write by hand. JavaScript that
+   posts must send the `_csrf` field as well.
+3. Turn state-changing links such as logout into POST forms; only POST is protected.
+
 ## [2.0.0] - 2026-11-19
 
 The package is renamed to `okarabudka/php-mvc-framework-core` and requires PHP 8.5.
