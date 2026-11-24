@@ -72,11 +72,11 @@ abstract class Model
                     $this->addErrorForRule($attribute, self::RULE_EMAIL);
                 }
 
-                if ($ruleName === self::RULE_MIN && strlen($value) < $this->intOption($options, 'min')) {
+                if ($ruleName === self::RULE_MIN && mb_strlen($value) < $this->intOption($options, 'min')) {
                     $this->addErrorForRule($attribute, self::RULE_MIN, $options);
                 }
 
-                if ($ruleName === self::RULE_MAX && strlen($value) > $this->intOption($options, 'max')) {
+                if ($ruleName === self::RULE_MAX && mb_strlen($value) > $this->intOption($options, 'max')) {
                     $this->addErrorForRule($attribute, self::RULE_MAX, $options);
                 }
 

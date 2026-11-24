@@ -51,6 +51,14 @@ final class ModelTest extends TestCase
         self::assertSame('Max length of this field must be 10', $long->getFirstError('name'));
     }
 
+    public function testMinAndMaxCountCharactersNotBytes(): void
+    {
+        $this->createApplication();
+
+        self::assertTrue($this->user(['email' => 'a@b.cd', 'name' => 'Jörg Müßig'])->validate(), '10 characters, 13 bytes');
+        self::assertFalse($this->user(['email' => 'a@b.cd', 'name' => 'Ö'])->validate(), '1 character, 2 bytes');
+    }
+
     public function testMatchUsesTheOtherFieldsLabel(): void
     {
         $this->createApplication();
