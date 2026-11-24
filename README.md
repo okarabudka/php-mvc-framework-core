@@ -73,7 +73,7 @@ $app->run();
 ```php
 <!-- views/layouts/main.php -->
 <html><head><title><?= htmlspecialchars($this->title) ?></title></head>
-<body>{{content}}</body></html>
+<body><?= $content ?></body></html>
 ```
 
 ```php

@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * Renders PHP templates from <root>/views and wraps them into a layout from <root>/views/layouts.
- * Inside a template `$this` is the View, so templates can set the page title.
+ * Inside a template `$this` is the View, so templates can set the page title. The layout prints the rendered page
+ * from the `$content` variable.
  */
 class View
 {
@@ -21,9 +22,8 @@ class View
     {
         $viewContent = $this->renderFile(Application::$ROOT_DIR . "/views/$view.php", $params);
         $layout = Application::$app->controller->layout ?? Application::$app->layout;
-        $layoutContent = $this->renderFile(Application::$ROOT_DIR . "/views/layouts/$layout.php", []);
 
-        return str_replace('{{content}}', $viewContent, $layoutContent);
+        return $this->renderFile(Application::$ROOT_DIR . "/views/layouts/$layout.php", ['content' => $viewContent]);
     }
 
     /**

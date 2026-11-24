@@ -47,6 +47,13 @@ final class ViewTest extends TestCase
         self::assertStringContainsString('<main>', $second);
     }
 
+    public function testUserTextInTheLayoutIsNotReplacedByThePageContent(): void
+    {
+        $html = $this->createApplication()->view->renderView('titled', ['title' => '{{content}}']);
+
+        self::assertSame("<main><title>{{content}}</title><p>body</p>\n</main>\n", $html);
+    }
+
     public function testMissingViewThrows(): void
     {
         $app = $this->createApplication();

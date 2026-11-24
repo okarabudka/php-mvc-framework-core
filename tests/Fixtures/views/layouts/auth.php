@@ -1,1 +1,2 @@
-<auth>{{content}}</auth>
+<?php /** @var string $content */ ?>
+<auth><?= $content ?></auth>
