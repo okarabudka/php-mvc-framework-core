@@ -1,5 +1,5 @@
 # Development image for running Composer, tests and static analysis without a local PHP.
-FROM php:8.5-cli
+FROM php:8.6-cli
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
